@@ -29,6 +29,12 @@ RANGE_RE = re.compile(r"^(>=|<=|==|<|>)\s*\d+(\.\d+){0,2}(\s*,\s*(>=|<=|==|<|>)\
 ENTRY_RE = re.compile(r"^v(\d+\.\d+\.\d+) \([^)]*\):\s*\S")
 COMPILED = (".pyc", ".pyo", ".so", ".pyd", ".dll", ".dylib", ".exe")
 ALLOWED = set(sys.stdlib_module_names) | {"PySide6"}
+# needs_tex and needs_programs, as SlideMage 1.1 reads them (its tex_needs.py): what it would refuse is refused here.
+NEEDS_FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}\.[A-Za-z0-9]{1,10}$")
+NEEDS_PACKAGE_RE = re.compile(r"^[a-z0-9][a-z0-9.+_-]{0,79}$")
+NEEDS_PROGRAM_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
+NEEDS_NAME_KEYS = ("package", "miktex", "texlive", "debian", "fedora")
+NEEDS_MAX = 64
 
 
 def package_dir(meta):
@@ -72,6 +78,37 @@ def check_manifest(meta):
         lines = meta.get(key)
         if not isinstance(lines, list) or not all(isinstance(s, str) and 1 <= len(s) <= 120 for s in lines):
             problems.append(f"plugin.toml: {key} must be a list of lines of 1 to 120 characters")
+    problems += check_needs(meta)
+    return problems
+
+
+def check_needs(meta):
+    """The optional needs_tex (TeX packages) and needs_programs (programs on PATH) of plugin.toml."""
+    problems = []
+    if "needs_tex" in meta:
+        value = meta["needs_tex"]
+        if not isinstance(value, list) or len(value) > NEEDS_MAX:
+            problems.append(f"plugin.toml: needs_tex must be a list of at most {NEEDS_MAX} entries such as "
+                            '{file = "x.sty", package = "x"}')
+            value = []
+        for item in value:
+            file = item.get("file") if isinstance(item, dict) else None
+            if not isinstance(file, str) or not NEEDS_FILE_RE.match(file):
+                problems.append("plugin.toml: each needs_tex entry needs file, one TeX file's name such as x.sty")
+                continue
+            names = [item.get(key, "") for key in NEEDS_NAME_KEYS]
+            if not item.get("package") or not all(
+                    isinstance(name, str) and (not name or NEEDS_PACKAGE_RE.match(name)) for name in names):
+                problems.append(f"plugin.toml: needs_tex ({file}): package (the CTAN name) and the other names "
+                                "must be package names: lowercase letters, digits, . + _ -")
+            if not isinstance(item.get("optional", False), bool):
+                problems.append(f"plugin.toml: needs_tex ({file}): optional must be true or false")
+    if "needs_programs" in meta:
+        value = meta["needs_programs"]
+        if (not isinstance(value, list) or len(value) > NEEDS_MAX
+                or not all(isinstance(name, str) and NEEDS_PROGRAM_RE.match(name) for name in value)):
+            problems.append(f"plugin.toml: needs_programs must be a list of at most {NEEDS_MAX} program names, "
+                            'such as ["pandoc"]')
     return problems
 
 
