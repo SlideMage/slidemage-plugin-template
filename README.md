@@ -14,7 +14,10 @@ the build and the release workflow the plugin catalogue expects; the
 2. Rename the package folder `example/` to your id, with hyphens as underscores (id `my-plugin`, folder
    `my_plugin/`).
 3. Fill in `plugin.toml`: every field, including `needs` (what the user must have) and `network` (everything
-   the plugin contacts). SlideMage shows both before a user installs the plugin.
+   the plugin contacts). SlideMage shows both before a user installs the plugin. If the plugin needs TeX packages
+   beyond SlideMage's own or starts a program, add `needs_tex` and `needs_programs` (commented out in
+   `plugin.toml`; SlideMage's PLUGIN_GUIDE.md, "TeX packages and programs your plugin needs"): SlideMage 1.1
+   and later check for them and offer to install missing TeX packages.
 4. Write the plugin in the package. Import only `slidemage.plugin_api`, the Python standard library, PySide6
    and your own modules, and keep it pure Python.
 5. Replace the top of this README, up to the `## Development` heading, with what your plugin does: the
