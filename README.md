@@ -1,7 +1,7 @@
 # SlideMage plugin template
 
 A starting point for a [SlideMage](https://slidemage.org/) plugin. It has the layout,
-the build and the release workflow the plugin catalogue expects; the
+the build and the release workflow the plugin catalog expects; the
 [conventions](https://slidemage.org/plugins/submit/) explain each rule.
 
 > SlideMage doesn't load plugins yet. The plugin API (`slidemage.plugin_api`) will be documented with the
@@ -33,7 +33,7 @@ Then release (below) and [submit the plugin](https://slidemage.org/plugins/submi
 
 ## Development
 
-`python build.py --check` checks the plugin against the catalogue's conventions: `plugin.toml`, the package
+`python build.py --check` checks the plugin against the catalog's conventions: `plugin.toml`, the package
 and its `activate(host)`, the imports, no compiled files, the manual slides, and a `CHANGELOG.md` entry for the
 version. The **Check** workflow runs it on every push.
 
@@ -53,7 +53,7 @@ them). A release needs them; SlideMage's plugin guide (`docs/PLUGIN_GUIDE.md`, "
 1. **Reserve an id block** for your plugin: add `"<block>" = "plugin:<id>"` to `catalogue/manual-id-blocks.toml` in
    the [website repository](https://github.com/SlideMage/slidemage-website) by a pull request, also for a plugin
    you won't list. A block is a digit 3 to 9 and a letter other than e (`"3c"`); its 32 slide ids are the block
-   plus one more character. The catalogue refuses a release whose block is not reserved for it.
+   plus one more character. The catalog refuses a release whose block is not reserved for it.
 2. **Replace the template's example**: delete `manual/slides/9za-EN-Example-current.tex`, run
    `python build.py --scaffold-manual <block>`, and put the two lines it prints into `plugin.toml` in place of
    `manual_block = "9z"` and its `manual_slides`. A release with the example block `9z` is refused.
@@ -82,7 +82,7 @@ Style only your own object names (`setObjectName("myTitle")`); SlideMage's inter
 These need `requires_slidemage = ">=0.14.36"`. SlideMage's plugin guide (`docs/PLUGIN_GUIDE.md`) has the
 full list.
 See the [SlideMage design handbook](https://github.com/SlideMage/SlideMage/tree/main/docs/design-handbook) for
-colour roles, scales and themed widget examples.
+color roles, scales and themed widget examples.
 
 ### Logging
 
@@ -105,4 +105,4 @@ if host.debug_enabled():
    GitHub release with it.
 
 A published version never changes: never replace or delete its asset; a fix is a new version. Drafts and
-pre-releases are not listed in the catalogue.
+pre-releases are not listed in the catalog.
