@@ -27,20 +27,40 @@ the build and the release workflow the plugin catalogue expects; the
    add up to 6 screenshots as `website/screenshots/*.png` (at most 1 MB each), if you like.
 7. Start `CHANGELOG.md` with your first version, and check that the license (`LICENSE`, GPL-3.0-or-later
    here) is the one you want; it must be GPL-compatible.
+8. Write the plugin's slides for the SlideMage manual (below, "Manual slides"): a release needs them.
 
 Then release (below) and [submit the plugin](https://slidemage.org/plugins/submit/).
 
 ## Development
 
 `python build.py --check` checks the plugin against the catalogue's conventions: `plugin.toml`, the package
-and its `activate(host)`, the imports, no compiled files, and a `CHANGELOG.md` entry for the version. The
-**Check** workflow runs it on every push.
+and its `activate(host)`, the imports, no compiled files, the manual slides, and a `CHANGELOG.md` entry for the
+version. The **Check** workflow runs it on every push.
 
-`python build.py` checks and then builds `dist/<id>-<version>.smplugin` (a zip of `plugin.toml`, `LICENSE`
-and the package) and its `.sha256`. The build is reproducible: the same files always give the same hash.
+`python build.py` checks and then builds `dist/<id>-<version>.smplugin` (a zip of `plugin.toml`, `LICENSE`,
+the package and `manual/`) and its `.sha256`. The build is reproducible: the same files always give the same hash.
 
-`tests/test_smoke.py` loads the plugin through SlideMage's own loader. Run it against a SlideMage checkout:
-`PYTHONPATH=<SlideMage>/src:. python -m pytest -q`. Add your own tests beside it.
+`tests/test_smoke.py` loads the plugin through SlideMage's own loader, and `tests/test_package.py` builds the
+package and installs it with SlideMage's installer, manual slides included. Run them against a SlideMage checkout:
+`PYTHONPATH=<SlideMage>/src:. python -m pytest -q`. Add your own tests beside them.
+
+### Manual slides
+
+Every plugin explains itself in the SlideMage manual: a few slides that SlideMage 1.3 and later add to the user's
+manual when the plugin is installed, update with it and remove with it (older SlideMage installs the plugin without
+them). A release needs them; SlideMage's plugin guide (`docs/PLUGIN_GUIDE.md`, "Manual slides") has the rules.
+
+1. **Reserve an id block** for your plugin: add `"<block>" = "plugin:<id>"` to `catalogue/manual-id-blocks.toml` in
+   the [website repository](https://github.com/SlideMage/slidemage-website) by a pull request, also for a plugin
+   you won't list. A block is a digit 3 to 9 and a letter other than e (`"3c"`); its 32 slide ids are the block
+   plus one more character. The catalogue refuses a release whose block is not reserved for it.
+2. **Replace the template's example**: delete `manual/slides/9za-EN-Example-current.tex`, run
+   `python build.py --scaffold-manual <block>`, and put the two lines it prints into `plugin.toml` in place of
+   `manual_block = "9z"` and its `manual_slides`. A release with the example block `9z` is refused.
+3. **Fill in the slide**, and add more as `manual/slides/<block><char>-EN-<Title>-current.tex` (the next ids
+   `b`, `c`, ...), each listed in `manual_slides` in deck order. Pictures go to `manual/media/`, code panels to
+   `manual/snippets/`. To see the slides in the manual while you write them, start SlideMage with
+   `SLIDEMAGE_EDIT_MANUAL=1` and edit them there, then copy the files back into `manual/`.
 
 ### Looking like SlideMage
 
